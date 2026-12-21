@@ -1,0 +1,29 @@
+# === STRICT NDA & DATASET PROTECTION ===
+# NEVER commit masked Odisha utility data, samples, or consumer-level records.
+data/
+statement_5/
+*.parquet
+*.csv
+*.xlsx
+*.duckdb
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+.turbo/
+
+# Secrets & OS
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

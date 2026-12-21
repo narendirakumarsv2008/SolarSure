@@ -1,0 +1,119 @@
+export interface TariffOption {
+  code: string;
+  label: string;
+  subsidy_eligible: boolean;
+}
+
+export interface CircleBenchmark {
+  consumers_count: number;
+  pr_p10: number;
+  pr_p50: number;
+  pr_p90: number;
+  pr_p95: number;
+  monthly_p10_kwh_kwp: number;
+  monthly_p50_kwh_kwp: number;
+  monthly_p90_kwh_kwp: number;
+  monthly_p95_kwh_kwp: number;
+  median_self_consumption_ratio: number;
+}
+
+export interface MetadataResponse {
+  circles: Record<string, string[]>;
+  tariffs: TariffOption[];
+  phases: string[];
+  circle_benchmarks: Record<string, CircleBenchmark>;
+  tariff_consumption: Record<
+    string,
+    { p25_monthly_kwh: number; p50_monthly_kwh: number; p75_monthly_kwh: number }
+  >;
+  public_daily_yield_kwh_kwp: Record<string, number>;
+}
+
+export interface MonthBillDetail {
+  month: number;
+  consumption_kwh: number;
+  generation_kwh: number;
+  self_consumed_kwh: number;
+  grid_import_kwh: number;
+  grid_export_kwh: number;
+  net_billed_kwh: number;
+  banked_credit_kwh: number;
+  pre_solar_bill_inr: number;
+  post_solar_bill_inr: number;
+  monthly_savings_inr: number;
+}
+
+export interface ScenarioSummary {
+  months: MonthBillDetail[];
+  annual_generation_kwh: number;
+  annual_consumption_kwh: number;
+  annual_import_kwh: number;
+  annual_export_kwh: number;
+  annual_pre_solar_bill_inr: number;
+  annual_post_solar_bill_inr: number;
+  year_end_export_credit_inr: number;
+  annual_savings_inr: number;
+  payback_years: number | null;
+  annual_co2_offset_kg: number;
+}
+
+export interface ChartPoint {
+  month: string;
+  p10_kwh: number;
+  p50_kwh: number;
+  p90_kwh: number;
+  consumption_kwh: number;
+  pre_bill_inr: number;
+  post_bill_p50_inr: number;
+  savings_p50_inr: number;
+}
+
+export interface EstimateResponse {
+  inputs_summary: {
+    circle: string;
+    division: string;
+    tariff: string;
+    phase: string;
+    capacity_kwp: number;
+    sanc_load_kw: number;
+    consumption_source: string;
+    self_consumption_ratio: number;
+  };
+  financials: {
+    gross_cost_inr: number;
+    cost_source: string;
+    pm_surya_ghar_subsidy_inr: number;
+    net_cost_inr: number;
+    annual_savings_p10_inr: number;
+    annual_savings_p50_inr: number;
+    annual_savings_p90_inr: number;
+    payback_p10_years: number | null;
+    payback_p50_years: number | null;
+    payback_p90_years: number | null;
+  };
+  scenarios: {
+    p10: ScenarioSummary;
+    p50: ScenarioSummary;
+    p90: ScenarioSummary;
+  };
+  chart_series: ChartPoint[];
+  right_sizing: {
+    recommended_kwp: number;
+    exceeds_sanctioned_load: boolean;
+    notes: string[];
+  };
+  reasons: string[];
+  disclaimers: string[];
+}
+
+export interface EstimatePayload {
+  circle: string;
+  division: string;
+  tariff: string;
+  phase: string;
+  capacity_kwp: number;
+  sanc_load_kw: number;
+  avg_monthly_kwh?: number;
+  monthly_consumption_kwh?: number[];
+  quote_cost_inr?: number;
+}

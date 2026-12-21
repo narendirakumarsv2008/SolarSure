@@ -1,0 +1,110 @@
+{
+  "audit": {
+    "train_rows": 8308,
+    "val_rows": 1800,
+    "train_consumers": 770,
+    "val_consumers": 166,
+    "exact_energy_balance_pct": 68.2,
+    "pre_gen_meter_pct": 59.48,
+    "zero_gen_rows_pct": 70.2,
+    "missing_sol_inst_pack_pct": 34.47,
+    "circles_count": 5,
+    "divisions_count": 20,
+    "tariffs": [
+      "DOM_OTH",
+      "HTGNPR>110",
+      "LT_GENPRPS",
+      "LT_SPBLPRS"
+    ],
+    "phases": [
+      "1Ph",
+      "3Ph",
+      "HT"
+    ]
+  },
+  "active_val_rows": 360,
+  "active_baseline": {
+    "mae_kwh": 40.44,
+    "wape_pct": 21.34,
+    "rmse_kwh": 73.31
+  },
+  "solarsure_model_b": {
+    "mae_kwh": 34.85,
+    "wape_pct": 18.39,
+    "rmse_kwh": 70.49,
+    "p10_p90_coverage_pct": 73.9
+  },
+  "full_val_rows": 1800,
+  "full_val_baseline": {
+    "mae_kwh": 35.95,
+    "wape_pct": 54.84,
+    "rmse_kwh": 80.31
+  },
+  "solarsure_model_a": {
+    "mae_kwh": 29.06,
+    "wape_pct": 44.33,
+    "rmse_kwh": 73.78
+  },
+  "by_month": [
+    {
+      "month": 6,
+      "rows": 93,
+      "model_wape_pct": 23.91,
+      "baseline_wape_pct": 26.13,
+      "coverage_pct": 64.5
+    },
+    {
+      "month": 7,
+      "rows": 88,
+      "model_wape_pct": 17.53,
+      "baseline_wape_pct": 19.56,
+      "coverage_pct": 75.0
+    },
+    {
+      "month": 8,
+      "rows": 88,
+      "model_wape_pct": 17.81,
+      "baseline_wape_pct": 21.93,
+      "coverage_pct": 83.0
+    },
+    {
+      "month": 9,
+      "rows": 91,
+      "model_wape_pct": 12.41,
+      "baseline_wape_pct": 16.35,
+      "coverage_pct": 73.6
+    }
+  ],
+  "by_circle": [
+    {
+      "circle": "Electrical Circle,Cuttack",
+      "rows": 98,
+      "model_wape_pct": 24.33,
+      "baseline_wape_pct": 28.88
+    },
+    {
+      "circle": "Electrical Circle,Dhenkanal",
+      "rows": 90,
+      "model_wape_pct": 20.34,
+      "baseline_wape_pct": 22.6
+    },
+    {
+      "circle": "Electrical Circle,Paradeep",
+      "rows": 74,
+      "model_wape_pct": 14.7,
+      "baseline_wape_pct": 19.78
+    },
+    {
+      "circle": "Electrical Circle - I ,Bhubaneswar",
+      "rows": 70,
+      "model_wape_pct": 12.83,
+      "baseline_wape_pct": 12.94
+    },
+    {
+      "circle": "Electrical Circle - II ,Bhubaneswar",
+      "rows": 28,
+      "model_wape_pct": 14.06,
+      "baseline_wape_pct": 20.38
+    }
+  ]
+}

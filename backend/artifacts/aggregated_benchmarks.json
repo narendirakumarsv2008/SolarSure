@@ -1,0 +1,156 @@
+{
+  "circles": {
+    "Electrical Circle - I ,Bhubaneswar": [
+      "BCDD-1 ,BHUBANESWAR",
+      "BCDD-2 ,BHUBANESWAR",
+      "BED,BHUBANESWAR",
+      "NED , NIMAPARA"
+    ],
+    "Electrical Circle - II ,Bhubaneswar": [
+      "KHD , KHURDA",
+      "NAYAGARH Div",
+      "PED,PURI"
+    ],
+    "Electrical Circle,Cuttack": [
+      "AED,ATHAGADA",
+      "CDD-1,CUTTACK",
+      "CDD-2,CUTTACK",
+      "CED,CUTTACK",
+      "SED , SALIPUR"
+    ],
+    "Electrical Circle,Dhenkanal": [
+      "Angul Division",
+      "DED,DHENKANAL",
+      "TED ,TALCHER"
+    ],
+    "Electrical Circle,Paradeep": [
+      "JED,JAGATSINGPUR",
+      "KED1,KENDRAPARA",
+      "KED2,MARSHAGHAI",
+      "PDP,PARADEEP"
+    ]
+  },
+  "tariffs": [
+    "DOM_OTH",
+    "HTGNPR>110",
+    "LT_GENPRPS",
+    "LT_SPBLPRS"
+  ],
+  "phases": [
+    "1Ph",
+    "3Ph",
+    "HT"
+  ],
+  "public_daily_yield_kwh_kwp": {
+    "1": 4.35,
+    "2": 4.85,
+    "3": 5.15,
+    "4": 5.1,
+    "5": 4.85,
+    "6": 3.75,
+    "7": 3.15,
+    "8": 3.25,
+    "9": 3.6,
+    "10": 4.15,
+    "11": 4.25,
+    "12": 4.2
+  },
+  "days_in_month": {
+    "1": 31,
+    "2": 28,
+    "3": 31,
+    "4": 30,
+    "5": 31,
+    "6": 30,
+    "7": 31,
+    "8": 31,
+    "9": 30,
+    "10": 31,
+    "11": 30,
+    "12": 31
+  },
+  "circle_benchmarks": {
+    "Electrical Circle - I ,Bhubaneswar": {
+      "consumers_count": 93,
+      "pr_p10": 0.54,
+      "pr_p50": 0.82,
+      "pr_p90": 1.16,
+      "pr_p95": 1.22,
+      "monthly_p10_kwh_kwp": 57.1,
+      "monthly_p50_kwh_kwp": 86.1,
+      "monthly_p90_kwh_kwp": 119.1,
+      "monthly_p95_kwh_kwp": 124.2,
+      "median_self_consumption_ratio": 0.43
+    },
+    "Electrical Circle - II ,Bhubaneswar": {
+      "consumers_count": 41,
+      "pr_p10": 0.61,
+      "pr_p50": 0.82,
+      "pr_p90": 1.28,
+      "pr_p95": 1.61,
+      "monthly_p10_kwh_kwp": 64.1,
+      "monthly_p50_kwh_kwp": 88.5,
+      "monthly_p90_kwh_kwp": 132.4,
+      "monthly_p95_kwh_kwp": 162.3,
+      "median_self_consumption_ratio": 0.38
+    },
+    "Electrical Circle,Cuttack": {
+      "consumers_count": 124,
+      "pr_p10": 0.22,
+      "pr_p50": 0.73,
+      "pr_p90": 1.11,
+      "pr_p95": 1.24,
+      "monthly_p10_kwh_kwp": 23.4,
+      "monthly_p50_kwh_kwp": 76.8,
+      "monthly_p90_kwh_kwp": 117.3,
+      "monthly_p95_kwh_kwp": 125.9,
+      "median_self_consumption_ratio": 0.37
+    },
+    "Electrical Circle,Dhenkanal": {
+      "consumers_count": 79,
+      "pr_p10": 0.35,
+      "pr_p50": 0.72,
+      "pr_p90": 1.17,
+      "pr_p95": 1.27,
+      "monthly_p10_kwh_kwp": 38.1,
+      "monthly_p50_kwh_kwp": 75.1,
+      "monthly_p90_kwh_kwp": 122.4,
+      "monthly_p95_kwh_kwp": 130.9,
+      "median_self_consumption_ratio": 0.41
+    },
+    "Electrical Circle,Paradeep": {
+      "consumers_count": 86,
+      "pr_p10": 0.4,
+      "pr_p50": 0.64,
+      "pr_p90": 0.91,
+      "pr_p95": 0.97,
+      "monthly_p10_kwh_kwp": 40.5,
+      "monthly_p50_kwh_kwp": 67.5,
+      "monthly_p90_kwh_kwp": 93.7,
+      "monthly_p95_kwh_kwp": 98.0,
+      "median_self_consumption_ratio": 0.43
+    }
+  },
+  "tariff_consumption": {
+    "DOM_OTH": {
+      "p25_monthly_kwh": 59.0,
+      "p50_monthly_kwh": 128.0,
+      "p75_monthly_kwh": 276.0
+    }
+  },
+  "global_pr": {
+    "p10": 0.39,
+    "p50": 0.74,
+    "p90": 1.12,
+    "p95": 1.22
+  },
+  "feature_medians": {
+    "sol_inst_pack": 3.0,
+    "sanc_load": 2.0,
+    "volt_lvl": 0.23,
+    "month": 8.0,
+    "sin_month": -0.8660254037844385,
+    "cos_month": -0.5000000000000004,
+    "public_monthly_prior": 108.0
+  }
+}
