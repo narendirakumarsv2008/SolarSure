@@ -67,3 +67,29 @@ if __name__ == "__main__":
     test_subsidy_schedule()
     test_estimate_and_endpoints()
     print("ALL BACKEND TESTS PASSED")
+
+
+def test_quote_checker_verdicts_and_savings_claim() -> None:
+    pred = SolarSurePredictor()
+    c, d = "Electrical Circle - I ,Bhubaneswar", "BCDD-1 ,BHUBANESWAR"
+    dist = pred.quote_distribution(c, 3.0)["points"]
+    kwh = {p["label"]: p["annual_kwh"] for p in dist}
+    assert kwh["P10"] < kwh["P25"] < kwh["P50"] < kwh["P75"] < kwh["P90"] <= kwh["P95"]
+
+    assert pred.check_quote(c, d, 3.0, kwh["P50"])["verdict"] == "Realistic"
+    assert pred.check_quote(c, d, 3.0, kwh["P75"])["verdict"] == "Realistic"
+    assert pred.check_quote(c, d, 3.0, (kwh["P75"] + kwh["P95"]) / 2)["verdict"] == "Optimistic"
+    wild = pred.check_quote(c, d, 3.0, kwh["P95"] * 1.3)
+    assert wild["verdict"] == "Unrealistic"
+    assert wild["physics_flag"] is True
+
+    by_savings = pred.check_quote(c, d, 3.0, claimed_monthly_savings_inr=3000)
+    assert abs(by_savings["claim_annual_kwh"] - 3000 * 12 / 6.20) < 1.0
+    assert by_savings["verdict"] == "Unrealistic"  # 5.8k kWh/yr from 3 kWp is impossible
+
+
+def test_quote_checker_is_capped_by_physics_in_every_circle() -> None:
+    pred = SolarSurePredictor()
+    for circle in pred.benchmarks["circles"]:
+        pts = pred.quote_distribution(circle, 1.0)["points"]
+        assert max(p["performance_ratio"] for p in pts) <= 1.00 + 1e-9

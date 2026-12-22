@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -46,7 +46,9 @@ class QuoteCheckRequest(BaseModel):
     circle: str
     division: str
     capacity_kwp: float = Field(default=3.0, ge=0.5, le=50.0)
-    promised_annual_kwh: float = Field(..., ge=100.0, le=200000.0)
+    promised_annual_kwh: Optional[float] = Field(default=None, ge=100.0, le=200000.0)
+    claimed_monthly_savings_inr: Optional[float] = Field(default=None, ge=50.0, le=500000.0)
+    tariff: str = "DOM_OTH"
 
 
 @app.get("/api/health")
@@ -66,11 +68,15 @@ def post_estimate(req: EstimateRequest) -> dict:
 
 @app.post("/api/quote-check")
 def post_quote_check(req: QuoteCheckRequest) -> dict:
+    if req.promised_annual_kwh is None and req.claimed_monthly_savings_inr is None:
+        raise HTTPException(status_code=422, detail="Provide promised_annual_kwh or claimed_monthly_savings_inr")
     return predictor.check_quote(
         circle=req.circle,
         division=req.division,
         capacity_kwp=req.capacity_kwp,
         promised_annual_kwh=req.promised_annual_kwh,
+        claimed_monthly_savings_inr=req.claimed_monthly_savings_inr,
+        tariff=req.tariff,
     )
 
 

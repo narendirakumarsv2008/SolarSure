@@ -1,4 +1,10 @@
-import type { EstimatePayload, EstimateResponse, MetadataResponse } from "@/types/solarsure";
+import type {
+  EstimatePayload,
+  EstimateResponse,
+  MetadataResponse,
+  QuoteCheckPayload,
+  QuoteCheckResponse,
+} from "@/types/solarsure";
 
 /**
  * Resolve the API URL cleanly across Vercel Services and standalone local dev:
@@ -45,6 +51,18 @@ export async function runEstimate(payload: EstimatePayload): Promise<EstimateRes
   if (!res.ok) {
     const errText = await res.text();
     throw new Error(`Calculation failed (${res.status}): ${errText}`);
+  }
+  return res.json();
+}
+
+export async function runQuoteCheck(payload: QuoteCheckPayload): Promise<QuoteCheckResponse> {
+  const res = await fetch(buildUrl("/api/quote-check"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    throw new Error(`Quote check failed (${res.status}): ${await res.text()}`);
   }
   return res.json();
 }

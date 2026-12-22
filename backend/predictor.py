@@ -247,31 +247,138 @@ class SolarSurePredictor:
             ],
         }
 
-    def check_quote(self, circle: str, division: str, capacity_kwp: float, promised_annual_kwh: float) -> dict[str, Any]:
-        gen = self.predict_12_month_generation(circle, division, "DOM_OTH", "1Ph", capacity_kwp, capacity_kwp)
-        p10_yr = round(sum(gen["p10"]), 0)
-        p50_yr = round(sum(gen["p50"]), 0)
-        p90_yr = round(sum(gen["p90"]), 0)
-        p95_yr = round(p90_yr * 1.12, 0)
+    # Quote checker -----------------------------------------------------------------
+    PHYSICS_PR_CEILING = 1.00  # PR 1.0 = zero losses: no real system can exceed the public irradiance yield
+    Z_QUARTILE_FRACTION = 0.674 / 1.2816  # P25/P75 position between P50 and P10/P90 (normal approx.)
+    QUOTE_REFERENCE_RATE_INR = 6.20  # highest DOM_OTH slab: converts savings claims into the fewest kWh
 
-        if promised_annual_kwh <= p50_yr * 1.08:
+    def quote_distribution(self, circle: str, capacity_kwp: float) -> dict[str, Any]:
+        """Annual kWh distribution (P10..P95) of real Odisha systems of this size in a circle."""
+        daily = self.benchmarks["public_daily_yield_kwh_kwp"]
+        days = self.benchmarks["days_in_month"]
+        annual_prior_kwh_kwp = sum(daily[str(m)] * days[str(m)] for m in range(1, 13))
+
+        meta = self.benchmarks["circle_benchmarks"].get(circle)
+        src = meta if meta else self.benchmarks["global_pr"]
+        raw = {k: float(src[f"pr_{k}"] if meta else src[k]) for k in ("p10", "p50", "p90", "p95")}
+        cap = self.PHYSICS_PR_CEILING
+        pr = {k: min(v, cap) for k, v in raw.items()}
+        pr["p25"] = pr["p50"] - self.Z_QUARTILE_FRACTION * (pr["p50"] - pr["p10"])
+        pr["p75"] = pr["p50"] + self.Z_QUARTILE_FRACTION * (pr["p90"] - pr["p50"])
+
+        order = ["p10", "p25", "p50", "p75", "p90", "p95"]
+        points = [
+            {
+                "label": k.upper(),
+                "performance_ratio": round(pr[k], 3),
+                "annual_kwh": round(pr[k] * annual_prior_kwh_kwp * capacity_kwp, 0),
+                "kwh_per_kwp": round(pr[k] * annual_prior_kwh_kwp, 0),
+            }
+            for k in order
+        ]
+        return {
+            "points": points,
+            "annual_prior_kwh_kwp": round(annual_prior_kwh_kwp, 0),
+            "peer_count": int(meta["consumers_count"]) if meta else None,
+            "scope": circle if meta else "All Odisha (circle not found)",
+            "p95_capped_by_physics": raw["p95"] > cap,
+            "p95_raw_pr": round(raw["p95"], 2),
+        }
+
+    @staticmethod
+    def _percentile_rank(claim: float, points: list[dict[str, Any]]) -> tuple[float | None, str]:
+        pct = {"P10": 10, "P25": 25, "P50": 50, "P75": 75, "P90": 90, "P95": 95}
+        xs = [p["annual_kwh"] for p in points]
+        ys = [pct[p["label"]] for p in points]
+        if claim < xs[0]:
+            return None, "Below P10"
+        if claim > xs[-1]:
+            return None, "Above P95"
+        for i in range(len(xs) - 1):
+            if xs[i] <= claim <= xs[i + 1]:
+                span = max(xs[i + 1] - xs[i], 1e-9)
+                r = ys[i] + (ys[i + 1] - ys[i]) * (claim - xs[i]) / span
+                return round(r, 0), f"≈ P{int(round(r))}"
+        return None, "n/a"
+
+    def check_quote(
+        self,
+        circle: str,
+        division: str,
+        capacity_kwp: float,
+        promised_annual_kwh: float | None = None,
+        claimed_monthly_savings_inr: float | None = None,
+        tariff: str = "DOM_OTH",
+    ) -> dict[str, Any]:
+        """Place a vendor claim on the real-Odisha distribution and stamp a verdict.
+
+        Verdict (as published): Realistic <= P75, Optimistic P75-P95, Unrealistic > P95.
+        A savings claim (Rs/month) is converted at the *highest* slab rate, i.e. the
+        fewest kWh that could justify it, so the check is generous to the vendor.
+        """
+        if promised_annual_kwh is None and claimed_monthly_savings_inr is None:
+            raise ValueError("Provide promised_annual_kwh or claimed_monthly_savings_inr")
+
+        dist = self.quote_distribution(circle, capacity_kwp)
+        pts = dist["points"]
+        by = {p["label"]: p for p in pts}
+
+        rule = TARIFF_RULES.get(tariff, TARIFF_RULES["DOM_OTH"])
+        top_rate = max(r for _, r in rule.slabs)
+        if promised_annual_kwh is not None:
+            claim_kwh = float(promised_annual_kwh)
+            claim_basis = "Vendor's promised annual generation"
+        else:
+            claim_kwh = float(claimed_monthly_savings_inr) * 12.0 / top_rate
+            claim_basis = (
+                f"Rs {float(claimed_monthly_savings_inr):,.0f}/month savings converted at the highest "
+                f"{rule.label} slab (Rs {top_rate:.2f}/kWh) - the fewest units that could justify it"
+            )
+
+        p75, p95, p50 = by["P75"]["annual_kwh"], by["P95"]["annual_kwh"], by["P50"]["annual_kwh"]
+        if claim_kwh <= p75:
             verdict = "Realistic"
-            detail = "Aligned with median real Odisha rooftop performance in this circle."
-        elif promised_annual_kwh <= p95_yr:
+            detail = "At or below what 3 in 4 real Odisha systems of this size deliver in this circle."
+        elif claim_kwh <= p95:
             verdict = "Optimistic"
-            detail = "Achievable only with unshaded south-facing roof and top-tier maintenance (P75–P95)."
+            detail = "Only the best ~1 in 4 systems reach this: needs an unshaded, well-tilted roof and good upkeep. Ask the vendor to show a comparable installed site."
         else:
             verdict = "Unrealistic"
-            detail = "Exceeds P95 of real Odisha systems of this size in the utility dataset."
+            detail = "Higher than 95% of real Odisha systems of this size. Ask for the vendor's generation data before paying."
+
+        implied_pr = claim_kwh / max(capacity_kwp * dist["annual_prior_kwh_kwp"], 1e-9)
+        rank_value, rank_label = self._percentile_rank(claim_kwh, pts)
+        physics_flag = implied_pr > self.PHYSICS_PR_CEILING
 
         return {
             "verdict": verdict,
             "detail": detail,
-            "promised_annual_kwh": promised_annual_kwh,
-            "p10_annual_kwh": p10_yr,
-            "p50_annual_kwh": p50_yr,
-            "p90_annual_kwh": p90_yr,
-            "p95_annual_kwh": p95_yr,
+            "claim_basis": claim_basis,
+            "claim_annual_kwh": round(claim_kwh, 0),
+            "claim_kwh_per_kwp": round(claim_kwh / capacity_kwp, 0),
+            "implied_performance_ratio": round(implied_pr, 2),
+            "percentile_rank": rank_value,
+            "percentile_label": rank_label,
+            "vs_median_pct": round((claim_kwh / p50 - 1.0) * 100.0, 0) if p50 else None,
+            "physics_flag": physics_flag,
+            "physics_note": (
+                f"Implied performance ratio {implied_pr:.2f} is above {self.PHYSICS_PR_CEILING:.2f}: "
+                "more energy than the public sunshine data says the roof receives."
+                if physics_flag else None
+            ),
+            "distribution": pts,
+            "peer_count": dist["peer_count"],
+            "scope": dist["scope"],
+            "capacity_kwp": capacity_kwp,
+            "method_notes": [
+                f"Peers: {dist['peer_count'] if dist['peer_count'] else 'all-Odisha'} real net-metered systems ({dist['scope']}); k-anonymised, no consumer rows served.",
+                "P10/P50/P90/P95 come from the measured performance-ratio spread; P25/P75 are interpolated from them.",
+                "Annual kWh = performance ratio x public PVGIS/NASA POWER yield x capacity.",
+                f"Percentiles are capped at performance ratio {self.PHYSICS_PR_CEILING:.2f} (physical ceiling)."
+                + (f" The raw P95 here ({dist['p95_raw_pr']}) exceeded it." if dist["p95_capped_by_physics"] else ""),
+                "Roof direction, shade and tilt are not in utility bills, so a good roof can legitimately sit above P50.",
+            ],
+            "checked_on_tariff": tariff,
         }
 
     def discom_preview(self, req: dict[str, Any]) -> dict[str, Any]:

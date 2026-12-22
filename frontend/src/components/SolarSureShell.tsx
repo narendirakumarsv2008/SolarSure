@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AlertCircle, ArrowRight, BarChart3, ShieldCheck } from "lucide-react";
 import DiscomTab from "@/components/DiscomTab";
 import CalculatorTab from "@/components/CalculatorTab";
+import QuoteCheckerTab from "@/components/QuoteCheckerTab";
 import Navbar, { type ActiveTab } from "@/components/Navbar";
 import { fetchMetadata } from "@/lib/api";
 import type { MetadataResponse } from "@/types/solarsure";
@@ -64,7 +65,9 @@ export default function SolarSureShell({ initialMetadata, initialTab = "calculat
 
         {activeTab === "discom" && metadata && <DiscomTab metadata={metadata} />}
 
-        {(activeTab === "quote" || activeTab === "proof") && (
+        {activeTab === "quote" && metadata && <QuoteCheckerTab metadata={metadata} />}
+
+        {((activeTab === "quote" && !metadata) || activeTab === "proof") && (
           <div className="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-900 text-solar-400">
               {activeTab === "quote" && <ShieldCheck className="h-6 w-6" />}
