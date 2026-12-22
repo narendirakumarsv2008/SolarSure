@@ -79,6 +79,35 @@ def post_discom_preview(req: EstimateRequest) -> dict:
     return predictor.discom_preview(req.model_dump())
 
 
+class BatchRow(BaseModel):
+    division: str
+    sub_division: str = ""
+    section: str = "Unspecified"
+    ucrate_cat: str = "DOM_OTH"
+    phase: str = Field(default="1Ph", pattern="^(1Ph|3Ph|HT)$")
+    sanc_load: float = Field(..., ge=0.5, le=100.0)
+    sol_inst_pack: float = Field(..., ge=0.5, le=50.0)
+
+
+class BatchRequest(BaseModel):
+    rows: list[BatchRow] = Field(..., min_length=1, max_length=200)
+
+
+@app.post("/api/discom-batch")
+def post_discom_batch(req: BatchRequest) -> dict:
+    lookup = {d: c for c, ds in predictor.benchmarks["circles"].items() for d in ds}
+    out = []
+    for r in req.rows:
+        circle = lookup.get(r.division, "")
+        preview = predictor.discom_preview({
+            "circle": circle, "division": r.division, "tariff": r.ucrate_cat,
+            "phase": r.phase, "capacity_kwp": r.sol_inst_pack,
+            "sanc_load_kw": r.sanc_load, "avg_monthly_kwh": None,
+        })
+        out.append({**r.model_dump(), **preview, "known_division": bool(circle)})
+    return {"results": out}
+
+
 @app.get("/api/model-proof")
 def get_model_proof() -> dict:
     return predictor.model_proof()

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertCircle, ArrowRight, BarChart3, Building2, ShieldCheck } from "lucide-react";
+import { AlertCircle, ArrowRight, BarChart3, ShieldCheck } from "lucide-react";
+import DiscomTab from "@/components/DiscomTab";
 import CalculatorTab from "@/components/CalculatorTab";
 import Navbar, { type ActiveTab } from "@/components/Navbar";
 import { fetchMetadata } from "@/lib/api";
@@ -9,10 +10,11 @@ import type { MetadataResponse } from "@/types/solarsure";
 
 interface SolarSureShellProps {
   initialMetadata: MetadataResponse | null;
+  initialTab?: ActiveTab;
 }
 
-export default function SolarSureShell({ initialMetadata }: SolarSureShellProps) {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("calculator");
+export default function SolarSureShell({ initialMetadata, initialTab = "calculator" }: SolarSureShellProps) {
+  const [activeTab, setActiveTab] = useState<ActiveTab>(initialTab);
   const [metadata, setMetadata] = useState<MetadataResponse | null>(initialMetadata);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -60,23 +62,21 @@ export default function SolarSureShell({ initialMetadata }: SolarSureShellProps)
             </div>
           ) : null)}
 
-        {activeTab !== "calculator" && (
+        {activeTab === "discom" && metadata && <DiscomTab metadata={metadata} />}
+
+        {(activeTab === "quote" || activeTab === "proof") && (
           <div className="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-900 text-solar-400">
               {activeTab === "quote" && <ShieldCheck className="h-6 w-6" />}
-              {activeTab === "discom" && <Building2 className="h-6 w-6" />}
               {activeTab === "proof" && <BarChart3 className="h-6 w-6" />}
             </div>
             <h2 className="text-xl font-extrabold text-navy-900">
               {activeTab === "quote" && "Tab 2: Vendor Quote Checker — Next Build Step"}
-              {activeTab === "discom" && "Tab 3: DISCOM Approval View — Next Build Step"}
               {activeTab === "proof" && "Tab 4: Model Proof & Audit — Next Build Step"}
             </h2>
             <p className="mt-2 text-sm text-slate-600">
               {activeTab === "quote" &&
                 "The /api/quote-check backend endpoint is already live. This tab will plot any vendor's promised kWh against the real Odisha peer curve (Realistic / Optimistic / Unrealistic)."}
-              {activeTab === "discom" &&
-                "The /api/discom-preview backend endpoint is already live. This tab will display pre-approval monthly import/export and section-level reverse-flow insights for DISCOM officers."}
               {activeTab === "proof" &&
                 "The /api/model-proof backend endpoint is already live, serving validation MAE/WAPE (18.39% vs 21.34% baseline), 73.9% P10–P90 coverage, and circle/month slices."}
             </p>
