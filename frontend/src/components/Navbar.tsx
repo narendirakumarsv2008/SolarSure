@@ -19,7 +19,7 @@ const TABS: {
 }[] = [
   { id: "calculator", label: "Household Calculator", shortLabel: "Calculator", icon: Calculator, ready: true },
   { id: "quote", label: "Quote Checker", shortLabel: "Quote Check", icon: ShieldCheck, ready: false },
-  { id: "discom", label: "DISCOM View", shortLabel: "DISCOM", icon: Building2, ready: false },
+  { id: "discom", label: "DISCOM View", shortLabel: "DISCOM", icon: Building2, ready: true },
   { id: "proof", label: "Model Proof", shortLabel: "Model Proof", icon: BarChart3, ready: false },
 ];
 
