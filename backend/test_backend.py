@@ -49,8 +49,16 @@ def test_estimate_and_endpoints() -> None:
 
     qc = pred.check_quote("Electrical Circle - I ,Bhubaneswar", "BCDD-1 ,BHUBANESWAR", 3.0, 6500.0)
     assert qc["verdict"] == "Unrealistic"
+    assert qc["physics_flag"] is True
     assert len(qc["monthly_comparison"]) == 12
-    assert qc["delta_vs_p50_pct"] > 0
+
+    qc_sav = pred.check_quote(
+        "Electrical Circle - I ,Bhubaneswar",
+        "BCDD-1 ,BHUBANESWAR",
+        3.0,
+        claimed_monthly_savings_inr=1800.0,
+    )
+    assert qc_sav["verdict"] in ("Realistic", "Optimistic", "Unrealistic")
 
     dp = pred.discom_preview(
         {

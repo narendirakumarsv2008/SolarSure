@@ -124,23 +124,30 @@ export interface QuoteCheckPayload {
   tariff?: string;
   phase?: string;
   capacity_kwp: number;
-  promised_annual_kwh: number;
+  promised_annual_kwh?: number;
+  claimed_monthly_savings_inr?: number;
+}
+
+export interface QuoteDistributionPoint {
+  label: string;
+  performance_ratio: number;
+  annual_kwh: number;
+  kwh_per_kwp: number;
 }
 
 export interface QuoteCheckResponse {
   verdict: "Realistic" | "Optimistic" | "Unrealistic";
   detail: string;
-  circle: string;
-  division: string;
-  capacity_kwp: number;
-  promised_annual_kwh: number;
-  delta_vs_p50_pct: number;
-  promised_daily_yield: number;
-  p50_daily_yield: number;
-  p10_annual_kwh: number;
-  p50_annual_kwh: number;
-  p90_annual_kwh: number;
-  p95_annual_kwh: number;
+  claim_basis: string;
+  claim_annual_kwh: number;
+  claim_kwh_per_kwp: number;
+  implied_performance_ratio: number;
+  percentile_rank: number | null;
+  percentile_label: string;
+  vs_median_pct: number | null;
+  physics_flag: boolean;
+  physics_note: string | null;
+  distribution: QuoteDistributionPoint[];
   monthly_comparison: {
     month: string;
     p10_kwh: number;
@@ -148,32 +155,11 @@ export interface QuoteCheckResponse {
     p90_kwh: number;
     promised_kwh: number;
   }[];
-}
-
-export interface DiscomPreviewPayload extends EstimatePayload {
-  connections_count: number;
-}
-
-export interface DiscomPreviewResponse {
-  circle: string;
-  division: string;
+  peer_count: number | null;
+  scope: string;
   capacity_kwp: number;
-  connections_count: number;
-  total_capacity_kwp: number;
-  expected_annual_import_kwh: number;
-  expected_annual_export_kwh: number;
-  daytime_avoided_purchase_kwh: number;
-  peak_export_month: string;
-  peak_export_kwh: number;
-  exceeds_sanctioned_load: boolean;
-  risk_flag: string;
-  monthly_grid_flow: {
-    month: string;
-    import_kwh: number;
-    export_kwh: number;
-    generation_kwh: number;
-  }[];
-  officer_note: string;
+  method_notes: string[];
+  checked_on_tariff: string;
 }
 
 export interface ModelProofResponse {

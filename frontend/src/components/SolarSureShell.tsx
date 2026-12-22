@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import CalculatorTab from "@/components/CalculatorTab";
-import DiscomViewTab from "@/components/DiscomViewTab";
+import DiscomTab from "@/components/DiscomTab";
 import ModelProofTab from "@/components/ModelProofTab";
 import Navbar, { type ActiveTab } from "@/components/Navbar";
 import QuoteCheckerTab from "@/components/QuoteCheckerTab";
@@ -12,10 +12,11 @@ import type { MetadataResponse } from "@/types/solarsure";
 
 interface SolarSureShellProps {
   initialMetadata: MetadataResponse | null;
+  initialTab?: ActiveTab;
 }
 
-export default function SolarSureShell({ initialMetadata }: SolarSureShellProps) {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("calculator");
+export default function SolarSureShell({ initialMetadata, initialTab = "calculator" }: SolarSureShellProps) {
+  const [activeTab, setActiveTab] = useState<ActiveTab>(initialTab);
   const [metadata, setMetadata] = useState<MetadataResponse | null>(initialMetadata);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [quotePrefill, setQuotePrefill] = useState<{
@@ -83,7 +84,7 @@ export default function SolarSureShell({ initialMetadata }: SolarSureShellProps)
             />
           ) : null)}
 
-        {activeTab === "discom" && (metadata ? <DiscomViewTab metadata={metadata} /> : null)}
+        {activeTab === "discom" && (metadata ? <DiscomTab metadata={metadata} /> : null)}
 
         {activeTab === "proof" && <ModelProofTab />}
       </div>

@@ -1,6 +1,4 @@
 import type {
-  DiscomPreviewPayload,
-  DiscomPreviewResponse,
   EstimatePayload,
   EstimateResponse,
   MetadataResponse,
@@ -64,10 +62,6 @@ export function runEstimate(payload: EstimatePayload): Promise<EstimateResponse>
 
 export function runQuoteCheck(payload: QuoteCheckPayload): Promise<QuoteCheckResponse> {
   return postJson<QuoteCheckPayload, QuoteCheckResponse>("/api/quote-check", payload);
-}
-
-export function runDiscomPreview(payload: DiscomPreviewPayload): Promise<DiscomPreviewResponse> {
-  return postJson<DiscomPreviewPayload, DiscomPreviewResponse>("/api/discom-preview", payload);
 }
 
 export async function fetchModelProof(): Promise<ModelProofResponse> {
