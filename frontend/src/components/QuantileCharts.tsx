@@ -159,13 +159,24 @@ export default function QuantileCharts({ data }: QuantileChartsProps) {
                 tickFormatter={(v) => `₹${v}`}
               />
               <Tooltip
-                formatter={(value: number, name: string) => [`₹${Math.round(value).toLocaleString("en-IN")}`, name]}
-                contentStyle={{
-                  backgroundColor: "#0B1F3A",
-                  border: "none",
-                  borderRadius: "12px",
-                  color: "#fff",
-                  fontSize: "12px",
+                content={({ active, payload, label }) => {
+                  if (!active || !payload?.length) return null;
+                  const pt = payload[0].payload as ChartPoint;
+                  const saved = Math.max(0, Math.round(pt.pre_bill_inr - pt.post_bill_p50_inr));
+                  return (
+                    <div className="rounded-xl border border-slate-700 bg-navy-900 px-3.5 py-2.5 text-xs text-white shadow-lg">
+                      <p className="mb-1 font-bold text-solar-400">{label} Monthly Bill</p>
+                      <p className="text-slate-200">
+                        Before Solar: <span className="font-semibold tabular-nums">₹{Math.round(pt.pre_bill_inr).toLocaleString("en-IN")}</span>
+                      </p>
+                      <p className="text-emerald-300">
+                        After Solar (P50): <span className="font-bold tabular-nums">₹{Math.round(pt.post_bill_p50_inr).toLocaleString("en-IN")}</span>
+                      </p>
+                      <p className="mt-1 border-t border-white/15 pt-1 text-solar-300">
+                        Monthly Saved: <span className="font-bold tabular-nums">₹{saved.toLocaleString("en-IN")}</span>
+                      </p>
+                    </div>
+                  );
                 }}
               />
               <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />

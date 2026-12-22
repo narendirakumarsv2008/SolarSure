@@ -23,6 +23,7 @@ import QuantileCharts from "./QuantileCharts";
 
 interface CalculatorTabProps {
   metadata: MetadataResponse;
+  onJumpToQuoteCheck?: (circle: string, division: string, capacityKwp: number) => void;
 }
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -35,7 +36,7 @@ const PRESETS = [
 
 const formatINR = (val: number) => `₹${Math.round(val).toLocaleString("en-IN")}`;
 
-export default function CalculatorTab({ metadata }: CalculatorTabProps) {
+export default function CalculatorTab({ metadata, onJumpToQuoteCheck }: CalculatorTabProps) {
   const circleNames = useMemo(() => Object.keys(metadata.circles), [metadata.circles]);
 
   const [circle, setCircle] = useState<string>(circleNames[0] || "Electrical Circle - I ,Bhubaneswar");
@@ -555,22 +556,34 @@ export default function CalculatorTab({ metadata }: CalculatorTabProps) {
 
                   {/* Next Step CTAs */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 no-print">
-                    <a
-                      href="https://pmsuryaghar.gov.in"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-solar-500 px-3.5 py-2 text-xs font-bold text-navy-950 transition hover:bg-solar-400"
-                    >
-                      Apply on pmsuryaghar.gov.in
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href="https://pmsuryaghar.gov.in"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-solar-500 px-3.5 py-2 text-xs font-bold text-navy-950 transition hover:bg-solar-400"
+                      >
+                        Apply on pmsuryaghar.gov.in
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                      {onJumpToQuoteCheck && (
+                        <button
+                          type="button"
+                          onClick={() => onJumpToQuoteCheck(circle, division, capacityKwp)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-navy-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-navy-800"
+                        >
+                          Check Vendor Quote
+                          <ArrowRight className="h-3.5 w-3.5 text-solar-400" />
+                        </button>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={() => window.print()}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-navy-900 transition hover:bg-slate-100"
                     >
                       <Printer className="h-3.5 w-3.5" />
-                      Print / Save Report
+                      Print Report
                     </button>
                   </div>
                 </div>

@@ -15,12 +15,11 @@ const TABS: {
   label: string;
   shortLabel: string;
   icon: React.ComponentType<{ className?: string }>;
-  ready: boolean;
 }[] = [
-  { id: "calculator", label: "Household Calculator", shortLabel: "Calculator", icon: Calculator, ready: true },
-  { id: "quote", label: "Quote Checker", shortLabel: "Quote Check", icon: ShieldCheck, ready: false },
-  { id: "discom", label: "DISCOM View", shortLabel: "DISCOM", icon: Building2, ready: false },
-  { id: "proof", label: "Model Proof", shortLabel: "Model Proof", icon: BarChart3, ready: false },
+  { id: "calculator", label: "Household Calculator", shortLabel: "Calculator", icon: Calculator },
+  { id: "quote", label: "Quote Checker", shortLabel: "Quote Check", icon: ShieldCheck },
+  { id: "discom", label: "DISCOM Approval View", shortLabel: "DISCOM", icon: Building2 },
+  { id: "proof", label: "Model Proof & Audit", shortLabel: "Model Proof", icon: BarChart3 },
 ];
 
 export default function Navbar({ activeTab, onSelectTab, apiOnline }: NavbarProps) {
@@ -33,7 +32,10 @@ export default function Navbar({ activeTab, onSelectTab, apiOnline }: NavbarProp
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-solar-400 to-solar-600 shadow-md shadow-solar-500/25">
               <svg viewBox="0 0 24 24" className="h-6 w-6 text-navy-950" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" strokeLinecap="round" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                  strokeLinecap="round"
+                />
               </svg>
             </div>
             <div>
@@ -41,7 +43,7 @@ export default function Navbar({ activeTab, onSelectTab, apiOnline }: NavbarProp
                 <span className="text-lg font-extrabold tracking-tight text-white">
                   Solar<span className="text-solar-400">Sure</span>
                 </span>
-                <span className="hidden rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-solar-100 sm:inline-flex items-center gap-1">
+                <span className="hidden rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-solar-100 sm:inline-flex items-center gap-1">
                   <Sparkles className="h-3 w-3 text-solar-400" />
                   WattNext · Problem 5
                 </span>
@@ -66,7 +68,7 @@ export default function Navbar({ activeTab, onSelectTab, apiOnline }: NavbarProp
         </div>
 
         {/* Tab Strip */}
-        <nav className="-mb-px flex gap-1 overflow-x-auto pb-0">
+        <nav className="-mb-px flex flex-wrap gap-1 sm:flex-nowrap">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -75,20 +77,15 @@ export default function Navbar({ activeTab, onSelectTab, apiOnline }: NavbarProp
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`group flex items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
+                className={`group flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-xs font-semibold transition-all sm:px-4 sm:text-sm ${
                   isActive
                     ? "border-solar-400 text-solar-400"
                     : "border-transparent text-slate-300 hover:border-white/30 hover:text-white"
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                <span className="hidden sm:inline">{tab.label}</span>
-                <span className="sm:hidden">{tab.shortLabel}</span>
-                {!tab.ready && (
-                  <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-slate-300">
-                    Stage 2 Next
-                  </span>
-                )}
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="hidden md:inline">{tab.label}</span>
+                <span className="md:hidden">{tab.shortLabel}</span>
               </button>
             );
           })}

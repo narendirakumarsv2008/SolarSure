@@ -1,4 +1,13 @@
-import type { EstimatePayload, EstimateResponse, MetadataResponse } from "@/types/solarsure";
+import type {
+  DiscomPreviewPayload,
+  DiscomPreviewResponse,
+  EstimatePayload,
+  EstimateResponse,
+  MetadataResponse,
+  ModelProofResponse,
+  QuoteCheckPayload,
+  QuoteCheckResponse,
+} from "@/types/solarsure";
 
 /**
  * Resolve the API URL cleanly across Vercel Services and standalone local dev:
@@ -15,6 +24,19 @@ function buildUrl(path: string): string {
   }
   const clientBase = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
   return `${clientBase}${normalizedPath}`;
+}
+
+async function postJson<TReq, TRes>(path: string, payload: TReq): Promise<TRes> {
+  const res = await fetch(buildUrl(path), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Request failed (${res.status}): ${errText}`);
+  }
+  return res.json();
 }
 
 export async function fetchMetadata(): Promise<MetadataResponse> {
@@ -36,15 +58,22 @@ export async function fetchMetadataServer(): Promise<MetadataResponse | null> {
   }
 }
 
-export async function runEstimate(payload: EstimatePayload): Promise<EstimateResponse> {
-  const res = await fetch(buildUrl("/api/estimate"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+export function runEstimate(payload: EstimatePayload): Promise<EstimateResponse> {
+  return postJson<EstimatePayload, EstimateResponse>("/api/estimate", payload);
+}
+
+export function runQuoteCheck(payload: QuoteCheckPayload): Promise<QuoteCheckResponse> {
+  return postJson<QuoteCheckPayload, QuoteCheckResponse>("/api/quote-check", payload);
+}
+
+export function runDiscomPreview(payload: DiscomPreviewPayload): Promise<DiscomPreviewResponse> {
+  return postJson<DiscomPreviewPayload, DiscomPreviewResponse>("/api/discom-preview", payload);
+}
+
+export async function fetchModelProof(): Promise<ModelProofResponse> {
+  const res = await fetch(buildUrl("/api/model-proof"), { cache: "no-store" });
   if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Calculation failed (${res.status}): ${errText}`);
+    throw new Error(`Failed to load model validation proof (${res.status})`);
   }
   return res.json();
 }

@@ -45,8 +45,14 @@ class EstimateRequest(BaseModel):
 class QuoteCheckRequest(BaseModel):
     circle: str
     division: str
+    tariff: str = "DOM_OTH"
+    phase: str = "1Ph"
     capacity_kwp: float = Field(default=3.0, ge=0.5, le=50.0)
     promised_annual_kwh: float = Field(..., ge=100.0, le=200000.0)
+
+
+class DiscomPreviewRequest(EstimateRequest):
+    connections_count: int = Field(default=1, ge=1, le=200)
 
 
 @app.get("/api/health")
@@ -71,11 +77,13 @@ def post_quote_check(req: QuoteCheckRequest) -> dict:
         division=req.division,
         capacity_kwp=req.capacity_kwp,
         promised_annual_kwh=req.promised_annual_kwh,
+        tariff=req.tariff,
+        phase=req.phase,
     )
 
 
 @app.post("/api/discom-preview")
-def post_discom_preview(req: EstimateRequest) -> dict:
+def post_discom_preview(req: DiscomPreviewRequest) -> dict:
     return predictor.discom_preview(req.model_dump())
 
 

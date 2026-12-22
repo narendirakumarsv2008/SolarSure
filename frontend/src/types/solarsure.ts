@@ -117,3 +117,102 @@ export interface EstimatePayload {
   monthly_consumption_kwh?: number[];
   quote_cost_inr?: number;
 }
+
+export interface QuoteCheckPayload {
+  circle: string;
+  division: string;
+  tariff?: string;
+  phase?: string;
+  capacity_kwp: number;
+  promised_annual_kwh: number;
+}
+
+export interface QuoteCheckResponse {
+  verdict: "Realistic" | "Optimistic" | "Unrealistic";
+  detail: string;
+  circle: string;
+  division: string;
+  capacity_kwp: number;
+  promised_annual_kwh: number;
+  delta_vs_p50_pct: number;
+  promised_daily_yield: number;
+  p50_daily_yield: number;
+  p10_annual_kwh: number;
+  p50_annual_kwh: number;
+  p90_annual_kwh: number;
+  p95_annual_kwh: number;
+  monthly_comparison: {
+    month: string;
+    p10_kwh: number;
+    p50_kwh: number;
+    p90_kwh: number;
+    promised_kwh: number;
+  }[];
+}
+
+export interface DiscomPreviewPayload extends EstimatePayload {
+  connections_count: number;
+}
+
+export interface DiscomPreviewResponse {
+  circle: string;
+  division: string;
+  capacity_kwp: number;
+  connections_count: number;
+  total_capacity_kwp: number;
+  expected_annual_import_kwh: number;
+  expected_annual_export_kwh: number;
+  daytime_avoided_purchase_kwh: number;
+  peak_export_month: string;
+  peak_export_kwh: number;
+  exceeds_sanctioned_load: boolean;
+  risk_flag: string;
+  monthly_grid_flow: {
+    month: string;
+    import_kwh: number;
+    export_kwh: number;
+    generation_kwh: number;
+  }[];
+  officer_note: string;
+}
+
+export interface ModelProofResponse {
+  audit: {
+    train_rows: number;
+    val_rows: number;
+    train_consumers: number;
+    val_consumers: number;
+    exact_energy_balance_pct: number;
+    pre_gen_meter_pct: number;
+    zero_gen_rows_pct: number;
+    missing_sol_inst_pack_pct: number;
+    circles_count: number;
+    divisions_count: number;
+    tariffs: string[];
+    phases: string[];
+  };
+  active_val_rows: number;
+  active_baseline: { mae_kwh: number; wape_pct: number; rmse_kwh: number };
+  solarsure_model_b: {
+    mae_kwh: number;
+    wape_pct: number;
+    rmse_kwh: number;
+    p10_p90_coverage_pct: number;
+  };
+  full_val_rows: number;
+  full_val_baseline: { mae_kwh: number; wape_pct: number; rmse_kwh: number };
+  solarsure_model_a: { mae_kwh: number; wape_pct: number; rmse_kwh: number };
+  by_month: {
+    month: number;
+    rows: number;
+    model_wape_pct: number;
+    baseline_wape_pct: number;
+    coverage_pct: number;
+  }[];
+  by_circle: {
+    circle: string;
+    rows: number;
+    model_wape_pct: number;
+    baseline_wape_pct: number;
+  }[];
+}

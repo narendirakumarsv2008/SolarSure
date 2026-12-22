@@ -247,12 +247,23 @@ class SolarSurePredictor:
             ],
         }
 
-    def check_quote(self, circle: str, division: str, capacity_kwp: float, promised_annual_kwh: float) -> dict[str, Any]:
-        gen = self.predict_12_month_generation(circle, division, "DOM_OTH", "1Ph", capacity_kwp, capacity_kwp)
+    def check_quote(
+        self,
+        circle: str,
+        division: str,
+        capacity_kwp: float,
+        promised_annual_kwh: float,
+        tariff: str = "DOM_OTH",
+        phase: str = "1Ph",
+    ) -> dict[str, Any]:
+        gen = self.predict_12_month_generation(circle, division, tariff, phase, capacity_kwp, capacity_kwp)
         p10_yr = round(sum(gen["p10"]), 0)
         p50_yr = round(sum(gen["p50"]), 0)
         p90_yr = round(sum(gen["p90"]), 0)
         p95_yr = round(p90_yr * 1.12, 0)
+        delta_pct = round(((promised_annual_kwh - p50_yr) / max(1.0, p50_yr)) * 100.0, 1)
+        promised_daily_yield = round(promised_annual_kwh / 365.0 / max(0.5, capacity_kwp), 2)
+        p50_daily_yield = round(p50_yr / 365.0 / max(0.5, capacity_kwp), 2)
 
         if promised_annual_kwh <= p50_yr * 1.08:
             verdict = "Realistic"
@@ -264,35 +275,69 @@ class SolarSurePredictor:
             verdict = "Unrealistic"
             detail = "Exceeds P95 of real Odisha systems of this size in the utility dataset."
 
+        vendor_monthly = round(promised_annual_kwh / 12.0, 1)
+        monthly_comparison = [
+            {
+                "month": MONTH_NAMES[i],
+                "p10_kwh": gen["p10"][i],
+                "p50_kwh": gen["p50"][i],
+                "p90_kwh": gen["p90"][i],
+                "promised_kwh": vendor_monthly,
+            }
+            for i in range(12)
+        ]
+
         return {
             "verdict": verdict,
             "detail": detail,
+            "circle": circle,
+            "division": division,
+            "capacity_kwp": capacity_kwp,
             "promised_annual_kwh": promised_annual_kwh,
+            "delta_vs_p50_pct": delta_pct,
+            "promised_daily_yield": promised_daily_yield,
+            "p50_daily_yield": p50_daily_yield,
             "p10_annual_kwh": p10_yr,
             "p50_annual_kwh": p50_yr,
             "p90_annual_kwh": p90_yr,
             "p95_annual_kwh": p95_yr,
+            "monthly_comparison": monthly_comparison,
         }
 
     def discom_preview(self, req: dict[str, Any]) -> dict[str, Any]:
         est = self.estimate_household(req)
         p50 = est["scenarios"]["p50"]
+        cluster_size = max(1, int(req.get("connections_count", 1)))
+        monthly_flow = [
+            {
+                "month": MONTH_NAMES[i],
+                "import_kwh": round(p50["months"][i]["grid_import_kwh"] * cluster_size, 1),
+                "export_kwh": round(p50["months"][i]["grid_export_kwh"] * cluster_size, 1),
+                "generation_kwh": round(p50["months"][i]["generation_kwh"] * cluster_size, 1),
+            }
+            for i in range(12)
+        ]
+        peak_export = max(monthly_flow, key=lambda x: x["export_kwh"])
+        exceeds = est["right_sizing"]["exceeds_sanctioned_load"]
+        risk_flag = (
+            "Load Enhancement Required"
+            if exceeds
+            else ("Feeder Reverse-Flow Check" if peak_export["export_kwh"] > 450 * cluster_size else "Routine Net-Meter Approval")
+        )
         return {
             "circle": req["circle"],
             "division": req["division"],
             "capacity_kwp": req["capacity_kwp"],
-            "expected_annual_import_kwh": p50["annual_import_kwh"],
-            "expected_annual_export_kwh": p50["annual_export_kwh"],
-            "daytime_avoided_purchase_kwh": round(p50["annual_generation_kwh"], 0),
-            "exceeds_sanctioned_load": est["right_sizing"]["exceeds_sanctioned_load"],
-            "monthly_grid_flow": [
-                {
-                    "month": MONTH_NAMES[i],
-                    "import_kwh": p50["months"][i]["grid_import_kwh"],
-                    "export_kwh": p50["months"][i]["grid_export_kwh"],
-                }
-                for i in range(12)
-            ],
+            "connections_count": cluster_size,
+            "total_capacity_kwp": round(float(req["capacity_kwp"]) * cluster_size, 1),
+            "expected_annual_import_kwh": round(p50["annual_import_kwh"] * cluster_size, 0),
+            "expected_annual_export_kwh": round(p50["annual_export_kwh"] * cluster_size, 0),
+            "daytime_avoided_purchase_kwh": round(p50["annual_generation_kwh"] * cluster_size, 0),
+            "peak_export_month": peak_export["month"],
+            "peak_export_kwh": peak_export["export_kwh"],
+            "exceeds_sanctioned_load": exceeds,
+            "risk_flag": risk_flag,
+            "monthly_grid_flow": monthly_flow,
             "officer_note": "Advisory estimate only; DISCOM officers retain final net-metering approval authority.",
         }
 

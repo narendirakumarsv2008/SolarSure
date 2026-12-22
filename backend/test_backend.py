@@ -49,6 +49,9 @@ def test_estimate_and_endpoints() -> None:
 
     qc = pred.check_quote("Electrical Circle - I ,Bhubaneswar", "BCDD-1 ,BHUBANESWAR", 3.0, 6500.0)
     assert qc["verdict"] == "Unrealistic"
+    assert len(qc["monthly_comparison"]) == 12
+    assert qc["delta_vs_p50_pct"] > 0
+
     dp = pred.discom_preview(
         {
             "circle": "Electrical Circle - I ,Bhubaneswar",
@@ -58,9 +61,15 @@ def test_estimate_and_endpoints() -> None:
             "capacity_kwp": 3.0,
             "sanc_load_kw": 3.0,
             "avg_monthly_kwh": 280.0,
+            "connections_count": 10,
         }
     )
     assert len(dp["monthly_grid_flow"]) == 12
+    assert dp["connections_count"] == 10
+    assert dp["total_capacity_kwp"] == 30.0
+
+    proof = pred.model_proof()
+    assert proof["solarsure_model_b"]["wape_pct"] < proof["active_baseline"]["wape_pct"]
 
 
 if __name__ == "__main__":
