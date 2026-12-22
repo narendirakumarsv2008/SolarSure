@@ -117,3 +117,39 @@ export interface EstimatePayload {
   monthly_consumption_kwh?: number[];
   quote_cost_inr?: number;
 }
+
+export interface QuoteCheckPayload {
+  circle: string;
+  division: string;
+  capacity_kwp: number;
+  tariff?: string;
+  promised_annual_kwh?: number;
+  claimed_monthly_savings_inr?: number;
+}
+
+export interface QuotePoint {
+  label: "P10" | "P25" | "P50" | "P75" | "P90" | "P95";
+  performance_ratio: number;
+  annual_kwh: number;
+  kwh_per_kwp: number;
+}
+
+export interface QuoteCheckResponse {
+  verdict: "Realistic" | "Optimistic" | "Unrealistic";
+  detail: string;
+  claim_basis: string;
+  claim_annual_kwh: number;
+  claim_kwh_per_kwp: number;
+  implied_performance_ratio: number;
+  percentile_rank: number | null;
+  percentile_label: string;
+  vs_median_pct: number | null;
+  physics_flag: boolean;
+  physics_note: string | null;
+  distribution: QuotePoint[];
+  peer_count: number | null;
+  scope: string;
+  capacity_kwp: number;
+  method_notes: string[];
+  checked_on_tariff: string;
+}
